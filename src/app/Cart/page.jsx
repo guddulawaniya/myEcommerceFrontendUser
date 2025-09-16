@@ -13,9 +13,12 @@ export default function CartPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [userInfo, setUserInfo] = useState(null);
+
+  const [loginOpen, setLoginOpen] = useState(false);
+
   const router = useRouter();
 
-  const { openLogin } = LoginModal();
+  //const { openLogin } = LoginModal();
 
 
   // Your Node.js backend base URL
@@ -31,7 +34,9 @@ export default function CartPage() {
     try {
       const token = localStorage.getItem('token');
       if (!token) {
-        router.push('/login');
+        //router.push('/login');
+
+        setLoginOpen(true);
         return;
       }
 
@@ -47,7 +52,9 @@ export default function CartPage() {
         setUserInfo(userData);
       } else if (response.status === 401) {
         localStorage.removeItem('token');
-        router.push('/login');
+        //router.push('/login');
+
+        setLoginOpen(true);
       }
     } catch (error) {
       console.error('Error fetching user info:', error);
@@ -60,8 +67,8 @@ export default function CartPage() {
       const token = localStorage.getItem('token');
       
       if (!token) {
-        //router.push('/login');
-        openLogin();
+        
+        setLoginOpen(true);
         return;
       }
 
@@ -75,7 +82,9 @@ export default function CartPage() {
       if (!response.ok) {
         if (response.status === 401) {
           localStorage.removeItem('token');
-          router.push('/login');
+          //router.push('/login');
+
+          setLoginOpen(true);
           return;
         }
         throw new Error('Failed to fetch cart data');
@@ -111,7 +120,9 @@ export default function CartPage() {
       if (!response.ok) {
         if (response.status === 401) {
           localStorage.removeItem('token');
-          router.push('/login');
+          //router.push('/login');
+
+          setLoginOpen(true);
           return;
         }
         const errorData = await response.json();
@@ -141,7 +152,9 @@ export default function CartPage() {
       if (!response.ok) {
         if (response.status === 401) {
           localStorage.removeItem('token');
-          router.push('/login');
+          //router.push('/login');
+
+          setLoginOpen(true);
           return;
         }
         const errorData = await response.json();
@@ -170,7 +183,9 @@ export default function CartPage() {
       if (!response.ok) {
         if (response.status === 401) {
           localStorage.removeItem('token');
-          router.push('/login');
+         // router.push('/login');
+
+         setLoginOpen(true);
           return;
         }
         throw new Error('Failed to clear cart');
@@ -233,6 +248,11 @@ export default function CartPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
+      <LoginModal
+         isOpen={loginOpen}
+         onClose={() => setLoginOpen(false)}
+      />
+
       {/* Header */}
       <header className="bg-white shadow-sm border-b">
         <div className="max-w-6xl mx-auto px-4 py-4">

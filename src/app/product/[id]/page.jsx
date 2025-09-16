@@ -12,6 +12,9 @@ export default function ProductDetail({ params }) {
   const [selectedSize, setSelectedSize] = useState(null);
   const [selectedColor, setSelectedColor] = useState(null);
 
+  const [loginOpen, setLoginOpen] = useState(false);
+
+
   useEffect(() => {
     async function fetchProduct() {
       try {
@@ -61,7 +64,7 @@ async function handleAddToCart( product) {
   const token = localStorage.getItem('token');
   if (!token) {
     // show login modal or route to login
-    openLogin();
+     setLoginOpen(true);
     return;
   }
 
@@ -78,7 +81,9 @@ async function handleAddToCart( product) {
     if (!response.ok) {
       if (response.status === 401) {
         localStorage.removeItem('token');
-        router.push('/login');
+        //router.push('/login');
+
+        setLoginOpen(true);
         return;
       }
       throw new Error('Failed to add to cart');
@@ -104,6 +109,8 @@ async function handleAddToCart( product) {
           </div>
         </div>
       </div>
+
+      <LoginModal isOpen={loginOpen} onClose={() => setLoginOpen(false)} />
 
       <div className="max-w-7xl mx-auto p-4">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">

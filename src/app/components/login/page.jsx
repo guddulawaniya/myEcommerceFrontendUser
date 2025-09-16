@@ -212,7 +212,7 @@ export default function LoginModal({ isOpen, onClose }) {
   */
 
 
-"use client";
+'use client';
 
 import { useState, useEffect } from "react";
 import OTPInput from "../Otp/page"; // Your OTP input component

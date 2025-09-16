@@ -114,7 +114,7 @@ export default function Navbar() {
             </motion.div>
             
             <motion.div whileHover={{ y: -2 }} className="relative">
-              <Link href="/cart" className="flex flex-col items-center text-blue-900 hover:text-blue-600">
+              <Link href="/Cart" className="flex flex-col items-center text-blue-900 hover:text-blue-600">
                 <FiShoppingCart size={20} />
                 <span className="text-xs mt-1">Cart</span>
                 <span className="absolute -top-2 -right-2 bg-blue-600 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center font-medium">

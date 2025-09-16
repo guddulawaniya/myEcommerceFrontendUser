@@ -7,6 +7,7 @@ import { FiChevronLeft, FiChevronRight, FiShoppingCart, FiHeart, FiStar, FiClock
 import { motion } from 'framer-motion'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
+import ProductsGrid from '../products/page'
 
 export default function LandingPage() {
   const router = useRouter()
@@ -18,67 +19,6 @@ export default function LandingPage() {
     'https://images.unsplash.com/photo-1523275335684-37898b6baf30?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1399&q=80'
   ]
 
-  const products = [
-    {  
-      id: 1, 
-      name: 'Wireless Headphones', 
-      price: 1999, 
-      originalPrice: 3999, 
-      discount: 50, 
-      image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80',
-      rating: 4.5,
-      description: 'Premium wireless headphones with noise cancellation and 30-hour battery life.'
-    },
-    {
-      id: 2, 
-      name: 'Smart Watch', 
-      price: 2499, 
-      originalPrice: 4999, 
-      discount: 50, 
-      image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1399&q=80',
-      rating: 4.2,
-      description: 'Feature-rich smartwatch with fitness tracking and notifications.'
-    },
-    { 
-      id: 3, 
-      name: 'Bluetooth Speaker', 
-      price: 1299, 
-      originalPrice: 2599, 
-      discount: 50, 
-      image: 'https://images.unsplash.com/photo-1572569511254-d8f925fe2cbb?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1458&q=80',
-      rating: 4.0,
-      description: 'Portable Bluetooth speaker with 20W output and 15-hour battery.'
-    },
-    { 
-      id: 4, 
-      name: 'Fitness Band', 
-      price: 1799, 
-      originalPrice: 2999, 
-      discount: 40, 
-      image: 'https://images.unsplash.com/photo-1576243345690-4e4b79b63288?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80',
-      rating: 3.8,
-      description: 'Advanced fitness tracker with heart rate monitoring and sleep analysis.'
-    },
-    { 
-      id: 5, 
-      name: 'Power Bank', 
-      price: 899, 
-      originalPrice: 1499, 
-      discount: 40, 
-      image: 'https://images.unsplash.com/photo-1574944985070-8f3ebc6b79d2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1632&q=80',
-      rating: 4.1,
-      description: '20000mAh power bank with fast charging support.'
-    }
-  ]
-
-  // Categories with free image URLs
-  const categories = [
-    { name: 'Electronics', image: 'https://images.unsplash.com/photo-1518770660439-4636190af475?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80' },
-    { name: 'Fashion', image: 'https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80' },
-    { name: 'Home & Kitchen', image: 'https://images.unsplash.com/photo-1556911220-bff31c812dba?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1468&q=80' },
-    { name: 'Beauty', image: 'https://images.unsplash.com/photo-1596462502278-27bfdc403348?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80' },
-    { name: 'Toys & Games', image: 'https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80' }
-  ]
 
   // State for hero carousel
   const [currentHeroIndex, setCurrentHeroIndex] = useState(0)
@@ -94,14 +34,14 @@ export default function LandingPage() {
   }, [])
 
   // Handle product click
-  const handleProductClick = (productId) => {
-    router.push(`/product/${productId}`)
-  }
+ // const handleProductClick = (productId) => {
+   // router.push(`/product/${productId}`)
+  //}
 
   // Prevent event bubbling when clicking buttons inside product card
-  const handleButtonClick = (e) => {
-    e.stopPropagation()
-  }
+  //const handleButtonClick = (e) => {
+   // e.stopPropagation()
+ // }
 
   return (
     <div className="bg-gray-50 pt-26">
@@ -180,8 +120,10 @@ export default function LandingPage() {
               View All <FiChevronRight className="ml-1" />
             </button>
           </div>
+
+          <ProductsGrid/>
           
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+         {/* <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
             {products.map((product) => (
               <motion.div
                 key={product.id}
@@ -189,14 +131,14 @@ export default function LandingPage() {
                 className="bg-white rounded-lg shadow-md border border-gray-100 overflow-hidden relative flex flex-col cursor-pointer"
                 onClick={() => handleProductClick(product.id)}
               >
-                {/* Discount badge with proper spacing */}
+                {/* Discount badge with proper spacing }
                 <div className="absolute top-2 left-2 z-10">
                   <span className="bg-red-600 text-white text-xs px-2 py-1 rounded font-bold">
                     {product.discount}% OFF
                   </span>
                 </div>
                 
-                {/* Wishlist button */}
+                {/* Wishlist button }
                 <button 
                   className="absolute top-2 right-2 z-10 bg-white/90 rounded-full p-1.5 shadow-sm hover:bg-red-100 hover:text-red-500 transition-colors"
                   onClick={handleButtonClick}
@@ -204,7 +146,7 @@ export default function LandingPage() {
                   <FiHeart size={16} />
                 </button>
                 
-                {/* Product image container with padding to avoid overlap*/ }
+                {/* Product image container with padding to avoid overlap }
                 <div className="relative h-40 w-full mt-6">
                   <Image
                     src={product.image}
@@ -216,7 +158,7 @@ export default function LandingPage() {
                   />
                 </div>
                 
-                {/* Product details */}
+                {/* Product details }
                 <div className="p-3 pt-0 flex-grow flex flex-col">
                   <h3 className="text-sm font-medium text-gray-800 line-clamp-2 min-h-[40px]">{product.name}</h3>
                   
@@ -240,11 +182,11 @@ export default function LandingPage() {
                 </div>
               </motion.div>
             ))}
-          </div>
+          </div>*/}
         </div>
-      </div>
+      </div> 
 
-      {/* Categories */}
+      {/* Categories 
       <div className="mt-8 px-4 md:px-8">
         <div className="max-w-7xl mx-auto">
           <h2 className="text-2xl font-bold text-gray-800 mb-6">
@@ -272,7 +214,7 @@ export default function LandingPage() {
             ))}
           </div>
         </div>
-      </div>
+      </div> */}
 
       {/* Special Offer Banner */ }
       <div className="mt-8 px-4 md:px-8">
@@ -305,64 +247,5 @@ export default function LandingPage() {
        )
         }
 
-      {/* Footer *//*}
-      <footer className="mt-12 bg-gradient-to-b from-blue-900 to-blue-800 text-white py-12 px-4 md:px-8">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-8">
-          <div>
-            <h3 className="text-xl font-bold mb-4 flex items-center">
-              <span className="bg-white text-blue-600 px-2 py-1 rounded-md mr-2">MK Shopping zone</span>
-              <span>STORE</span>
-            </h3>
-            <p className="text-sm text-blue-200">
-              India's fastest growing e-commerce platform with millions of happy customers.
-            </p>
-          </div>
-          
-          <div>
-            <h3 className="text-lg font-bold mb-4">Quick Links</h3>
-            <ul className="space-y-2 text-sm text-blue-200">
-              <li className="hover:text-white cursor-pointer">Home</li>
-              <li className="hover:text-white cursor-pointer">About Us</li>
-              <li className="hover:text-white cursor-pointer">Products</li>
-              <li className="hover:text-white cursor-pointer">Contact</li>
-            </ul>
-          </div>
-          
-          <div>
-            <h3 className="text-lg font-bold mb-4">Customer Service</h3>
-            <ul className="space-y-2 text-sm text-blue-200">
-              <li className="hover:text-white cursor-pointer">FAQs</li>
-              <li className="hover:text-white cursor-pointer">Shipping Policy</li>
-              <li className="hover:text-white cursor-pointer">Return Policy</li>
-              <li className="hover:text-white cursor-pointer">Privacy Policy</li>
-            </ul>
-          </div>
-          
-          <div>
-            <h3 className="text-lg font-bold mb-4">Contact Us</h3>
-            <ul className="space-y-2 text-sm text-blue-200">
-              <li className="hover:text-white cursor-pointer">help@mkshoppingzone.com</li>
-              <li className="hover:text-white cursor-pointer">+91 9876543210</li>
-              <li className="flex space-x-4 mt-3">
-                <span className="bg-blue-700 hover:bg-blue-600 w-8 h-8 rounded-full flex items-center justify-center cursor-pointer">
-                  <i className="fab fa-facebook-f"></i>
-                </span>
-                <span className="bg-blue-700 hover:bg-blue-600 w-8 h-8 rounded-full flex items-center justify-center cursor-pointer">
-                  <i className="fab fa-twitter"></i>
-                </span>
-                <span className="bg-blue-700 hover:bg-blue-600 w-8 h-8 rounded-full flex items-center justify-center cursor-pointer">
-                  <i className="fab fa-instagram"></i>
-                </span>
-              </li>
-            </ul>
-          </div>
-        </div>
-        
-        <div className="border-t border-blue-700 mt-8 pt-8 text-center text-sm text-blue-300">
-          © 2025 mrigks. All Rights Reserved.
-        </div>
-      </footer>
-    </div>
-  )
-}  */} 
+       
 

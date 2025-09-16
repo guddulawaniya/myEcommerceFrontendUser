@@ -9,6 +9,9 @@ const nextConfig = {
       },
     ]
   },
+  images: {
+    domains: ['localhost'], // allow next/image to load images from localhost
+  },
 }
 
 export default nextConfig

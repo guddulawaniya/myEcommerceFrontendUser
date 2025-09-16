@@ -1,12 +1,14 @@
+'use client'
 import React from 'react';
 
 const OTPInput = ({
     otpLength = 4,
-    value,
+    value = "",
     onChange,
     onResend,
     isTimerActive,
     error,
+    timeLeft = 0,
 }) => (
     <div>
         <div style={{display: "flex", gap: 8}}>

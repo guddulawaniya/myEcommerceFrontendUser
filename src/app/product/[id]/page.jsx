@@ -2,6 +2,8 @@
 import { useRouter } from 'next/navigation';
 import { use, useEffect, useState } from 'react';
 import Image from 'next/image';
+import LoginModal from '../../components/form/login/page';
+
 
 export default function ProductDetail({ params }) {
   const { id } = use(params);
@@ -11,6 +13,7 @@ export default function ProductDetail({ params }) {
   const [selectedImage, setSelectedImage] = useState(null);
   const [selectedSize, setSelectedSize] = useState(null);
   const [selectedColor, setSelectedColor] = useState(null);
+  
 
   const [loginOpen, setLoginOpen] = useState(false);
 
@@ -181,9 +184,9 @@ async function handleAddToCart( product) {
             </div>
 
             {/* Price Section */}
-            <div className="flex items-baseline gap-3">
+            <div className="flex items-baseline gap-3"> 
               <span className="text-2xl font-medium text-gray-900">
-                ₹{prod.price.toLocaleString('en-IN')}
+                ₹{prod?.price !== undefined ? prod.price.toLocaleString("en-IN") : "—"}
               </span>
               {discount > 0 && (
                 <>
@@ -200,7 +203,7 @@ async function handleAddToCart( product) {
             {/* Rating and Reviews */}
             <div className="flex items-center gap-2">
               <div className="flex items-center bg-green-600 text-white px-2 py-1 rounded text-sm">
-                <span className="font-semibold">{(prod.avg_rating ).toFixed(1)}</span>
+                <span className="font-semibold">{prod?.avg_rating !== undefined ? prod.avg_rating.toFixed(1) : "0.0"}</span>
                 <svg className="w-3 h-3 ml-1 fill-current" viewBox="0 0 20 20">
                   <path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/>
                 </svg>

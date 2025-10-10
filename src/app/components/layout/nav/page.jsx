@@ -173,7 +173,7 @@ export default function Navbar() {
                   <FiChevronDown size={16} className="mt-1" />
                 </button>
                 {profileDropdownOpen && (
-                <div className="absolute right-0 mt-2 w-64 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 z-30">
+                <div className="absolute right-0 mt-2 w-64 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 z-30 profile-dropdown-menu">
                   {/* Your dropdown items here */}
                   <div className="py-2 divide-y divide-gray-100">
                     {profileOptions.filter(Boolean).map((option, idx) => (

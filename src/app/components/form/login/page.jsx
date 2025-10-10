@@ -163,6 +163,9 @@ function Login({ onClose }) {
         const base64Payload = data.token.split('.')[1];
         const payload = JSON.parse(atob(base64Payload));
 
+        //console.log("isloggedin ",isFirstLogin);
+        //console.log("name ",payload.name);
+
         // Show registration form if first login
         if (data.isFirstLogin || !payload.name) {
           setShowRegistration(true);

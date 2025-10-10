@@ -1,28 +1,40 @@
-'use client'
-import { useEffect, useState } from 'react'
-import { useRouter } from 'next/navigation'
-import { FiLogOut } from 'react-icons/fi'
+'use client';
+
+import { useContext, useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { UserContext } from '@/contexts/UserContext'; // update this import path if needed
+import { FiLogOut } from 'react-icons/fi';
+import LoginModal from '../../form/login/page';
+
 
 export default function LogoutPage() {
-  const router = useRouter()
-  const [status, setStatus] = useState('Logging out...')
+  const router = useRouter();
+  const { setUser } = useContext(UserContext);
+  const [status, setStatus] = useState('Logging out...');
 
   useEffect(() => {
     async function logout() {
-      // Remove token/client session (localStorage/cookies)
-      localStorage.removeItem('authToken')
-      // Optionally call backend to log out (invalidate session/JWT blacklist)
-      try {
-        await fetch('http://localhost:5000/api/logout', { method: 'POST', credentials: 'include' })
-      } catch {} // ignore errors
+      const token = localStorage.getItem('token');
 
-      setStatus('You have been logged out!')
+      if (token) {
+        await fetch('http://localhost:5000/api/logout', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}` },
+        });
+      }
+
+      // Clear all local tokens and user info
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      setUser(null); // Clear context so user is removed from app state
+
+      setStatus('You have been logged out!');
       setTimeout(() => {
-        router.replace('/login')
-      }, 2000)
+        router.replace('/');
+      }, 2000);
     }
-    logout()
-  }, [router])
+    logout();
+  }, [router, setUser]);
 
   return (
     <div className="flex flex-col items-center justify-center min-h-[70vh] bg-gray-50">
@@ -33,5 +45,5 @@ export default function LogoutPage() {
         <span className="text-sm text-gray-400">Redirecting to login...</span>
       </div>
     </div>
-  )
+  );
 }

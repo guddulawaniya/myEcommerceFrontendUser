@@ -10,6 +10,7 @@ export default function DealsPage() {
   const [categories, setCategories] = useState([])
   const [timeLeft, setTimeLeft] = useState({ hours: 12, minutes: 34, seconds: 56 })
   const [loading, setLoading] = useState(true)
+  const backendUrl = "http://localhost:5000/api/uploads/category/";
 
   // Fetch deals from backend API
   useEffect(() => {
@@ -33,6 +34,8 @@ export default function DealsPage() {
     }
     fetchData()
   }, [])
+
+ // console.log("Categories data :",categories);
 
   // Countdown timer effect
   useEffect(() => {
@@ -280,7 +283,7 @@ export default function DealsPage() {
             <span className="text-blue-600">SHOP</span> BY CATEGORY
           </h2>
           
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
             {categories.map((category, index) => (
               <motion.div
                 key={index}
@@ -288,7 +291,7 @@ export default function DealsPage() {
                 className="group relative rounded-lg overflow-hidden shadow-md h-40 md:h-52"
               >
                 <Image
-                  src={category.image ? category.image : "/placeholder.png"}
+                  src={category.image ? backendUrl + category.image : "/placeholder.png"}
                   alt={category.name ? category.name : "Category"}
                   fill
                   className="object-cover brightness-90 group-hover:brightness-75 transition-all duration-300"

@@ -14,7 +14,7 @@ export default function ProductsGrid() {
   const [page, setPage] = useState(1);
 
   //const userId = 1234;
-  async function fetchProducts(page = 1, limit = 10, append = false) {
+  async function fetchProducts(page = 1, limit = 20, append = false) {
   try {
     const token = localStorage.getItem('authToken');
     const res = await fetch(`http://localhost:5000/api/products?page=${page}&limit=${limit}`, {
@@ -39,7 +39,7 @@ export default function ProductsGrid() {
 }
 
   useEffect(() => { 
-    fetchProducts(1, 10, false)
+    fetchProducts(1, 20, false)
   }, [])
 
 
@@ -77,8 +77,8 @@ export default function ProductsGrid() {
   if (loading) return <div className="text-center p-6">Loading…</div>
   if (!products.length) return <div className="text-center p-6">No products found.</div>
 
-  return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+  return ( <>
+    <div className="pt-30 px-10 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
       {products.map(p => {
         const orig = p.originalPrice ?? p.original_price ?? 0
         const sale = p.price
@@ -131,9 +131,10 @@ export default function ProductsGrid() {
           </motion.div>
         )
       })}
-      <div> 
+    </div>
+    <div className=' flex justify-end mr-10'> 
         <button
-  className="mt-6 px-4 py-2 bg-blue-600 text-white rounded"
+  className="mt-6 px-4 py-2 bg-blue-600 text-white rounded "
   onClick={() => {
     const nextPage = page + 1;
     setPage(nextPage);
@@ -143,7 +144,6 @@ export default function ProductsGrid() {
   Load More
 </button>
       </div>
-    </div>
-    
+      </>
   )
 }

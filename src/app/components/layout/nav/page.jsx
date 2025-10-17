@@ -1,24 +1,17 @@
-// Nav Page
 'use client'
 
-import { useContext } from "react";
+import { useContext, useState, useEffect } from "react";
 import { UserContext } from "@/contexts/UserContext";
-import { useState, useEffect } from 'react'
 import { useRouter } from "next/navigation";
-import Link from 'next/link'
-import Image from 'next/image'
+import Link from 'next/link';
+import Image from 'next/image';
 import { 
   FaUser,
-  FaBolt,
-  FaStar,
   FaClipboardList,
   FaHeart,
-  FaTicketAlt,
-  FaGift,
   FaBell,
   FaSignOutAlt
-} from 'react-icons/fa'
-
+} from 'react-icons/fa';
 import { 
   FiSearch, 
   FiShoppingCart, 
@@ -26,65 +19,45 @@ import {
   FiMenu, 
   FiX,
   FiChevronDown
-} from 'react-icons/fi'
-import { motion, AnimatePresence } from 'framer-motion'
+} from 'react-icons/fi';
+import { motion, AnimatePresence } from 'framer-motion';
 import logo from '../../../../assets/images/logo.png';
-
-
 import LoginModal from '../../form/login/page';
-
 
 export default function Navbar() {
   const router = useRouter();
-  const [isOpen, setIsOpen] = useState(false)
-  const [scrolled, setScrolled] = useState(false)
-  const [searchQuery, setSearchQuery] = useState('')
-  const [hoveredItem, setHoveredItem] = useState(null)
-  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false)
+  const [isOpen, setIsOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [hoveredItem, setHoveredItem] = useState(null);
+  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
-
+  const [categoriesDropdownOpen, setCategoriesDropdownOpen] = useState(false);
   const { user } = useContext(UserContext);
-
-  //const isLoggedIn = false; // or false depending on testing scenario
-  const isLoggedIn = user && user.name;
+  const isLoggedIn = user && user.firstName;
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 10)
-    }
-    window.addEventListener('scroll', handleScroll)
-    return () => window.removeEventListener('scroll', handleScroll)
-  }, [])
+    const handleScroll = () => setScrolled(window.scrollY > 10);
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   useEffect(() => {
-  function handleClickOutside(event) {
-    if (!event.target.closest('.profile-dropdown-trigger') &&
-        !event.target.closest('.profile-dropdown-menu')) {
-      setProfileDropdownOpen(false)
+    function handleClickOutside(event) {
+      if (!event.target.closest('.profile-dropdown-trigger') &&
+          !event.target.closest('.profile-dropdown-menu')) {
+        setProfileDropdownOpen(false);
+      }
+      if (!event.target.closest('.categories-dropdown-trigger') &&
+          !event.target.closest('.categories-dropdown-menu')) {
+        setCategoriesDropdownOpen(false);
+      }
     }
-  }
-  document.addEventListener('mousedown', handleClickOutside)
-  return () => document.removeEventListener('mousedown', handleClickOutside)
-}, [])
-
-{ /*// Handles search on form submit (press Enter)
-  const handleSearchSubmit = (e) => {
-    e.preventDefault();
-    if (searchQuery.trim()) {
-      router.push(`/search?query=${encodeURIComponent(searchQuery.trim())}`);
-    }
-  };
-
-  // Handles search on search icon/button click
-  const handleSearchClick = () => {
-    if (searchQuery.trim()) {
-      router.push(`/search?query=${encodeURIComponent(searchQuery.trim())}`);
-    }
-  }; */}
-
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   const navItems = [
-    { name: 'Home', path: '/' , highlight: true},
+    { name: 'Home', path: '/', highlight: true },
     { 
       name: 'Categories', 
       path: '/categories',
@@ -99,18 +72,20 @@ export default function Navbar() {
     { name: 'Deals', path: '/components/pages/deals' },
     { name: 'New Releases', path: '/components/pages/new' },
     { name: 'Customer Service', path: '/components/pages/support' }
-  ]
+  ];
 
   const profileOptions = [
-  { name: 'My Profile', icon: <FaUser />, link: '/components/pages/Profiles' },
-  { name: 'Orders', icon: <FaClipboardList />, link: '/components/pages/Orders' },
-  { name: 'Wishlist', icon: <FaHeart />, link: '/components/pages/wishlist' },
-  /* name: 'Coupons', icon: <FaTicketAlt />, link: '/coupons' */
-  /* name: 'Gift Cards', icon: <FaGift />, link: '/giftcards' */
-  { name: 'Notifications', icon: <FaBell />, link: '/components/pages/Notifications' },
-  { name: 'Logout', icon: <FaSignOutAlt />, link: '/components/pages/logout' },
-]
+    { name: 'My Profile', icon: <FaUser />, link: '/components/pages/Profiles' },
+    { name: 'Orders', icon: <FaClipboardList />, link: '/components/pages/Orders' },
+    { name: 'Wishlist', icon: <FaHeart />, link: '/components/pages/wishlist' },
+    { name: 'Notifications', icon: <FaBell />, link: '/components/pages/Notifications' },
+    { name: 'Logout', icon: <FaSignOutAlt />, link: '/components/pages/logout' },
+  ];
 
+  const handleSubCategoryClick = (subCategory) => {
+    router.push(`/categories/${encodeURIComponent(subCategory.toLowerCase().replace(/ & /g, "-").replace(/ /g, "-"))}`);
+    setCategoriesDropdownOpen(false);
+  };
 
   return (
     <header className={`fixed w-full z-50 transition-all duration-300 ${scrolled ? 'bg-white shadow-md py-2' : 'bg-white py-3'}`}>
@@ -119,10 +94,7 @@ export default function Navbar() {
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
           <Link href="/" className="flex-shrink-0 flex items-center">
-            <motion.div 
-              whileHover={{ scale: 1.05 }}
-              className="flex items-center h-10"
-            >
+            <motion.div whileHover={{ scale: 1.05 }} className="flex items-center h-10">
               <Image 
                 src={logo}
                 alt="mrigks"
@@ -136,70 +108,65 @@ export default function Navbar() {
 
           {/* Search Bar - Desktop */}
           <motion.div 
-      className="hidden md:flex mx-4 flex-1 max-w-2xl"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ delay: 0.2 }}
-    >
-      <form  className="relative w-full"> {/* onSubmit={handleSearchSubmit} */}
-        <input
-          type="text"
-          placeholder="Search for products, brands and more"
-          className="w-full pl-4 pr-12 py-2.5 rounded-sm border border-gray-300 focus:outline-none focus:border-blue-500 focus:shadow-md transition-all duration-200"
-          //value={searchQuery}
-          //onChange={(e) => setSearchQuery(e.target.value)}
-        />
-        <button 
-          type="submit" 
-          //onClick={handleSearchClick}
-          className="absolute right-0 top-0 h-full px-4 bg-blue-600 text-white rounded-r-sm hover:bg-blue-700 transition-colors"
-          aria-label="Search"
-        >
-          <FiSearch size={20} />
-        </button>
-      </form>
-    </motion.div>
+            className="hidden md:flex mx-4 flex-1 max-w-2xl"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.2 }}
+          >
+            <form className="relative w-full"> {/* onSubmit handler can be added */}
+              <input
+                type="text"
+                placeholder="Search for products, brands and more"
+                className="w-full pl-4 pr-12 py-2.5 rounded-sm border border-gray-300 focus:outline-none focus:border-blue-500 focus:shadow-md transition-all duration-200"
+              />
+              <button 
+                type="submit" 
+                className="absolute right-0 top-0 h-full px-4 bg-blue-600 text-white rounded-r-sm hover:bg-blue-700 transition-colors"
+                aria-label="Search"
+              >
+                <FiSearch size={20} />
+              </button>
+            </form>
+          </motion.div>
 
           {/* Right Side Actions */}
           <div className="hidden md:flex items-center space-x-6">
             {isLoggedIn ? (
-              <div className="relative">
+              <div className="relative profile-dropdown-trigger">
                 <button
                   onClick={() => setProfileDropdownOpen((prev) => !prev)}
-                   className="flex flex-col items-center text-blue-900 hover:text-blue-600 focus:outline-none"
-                 >
-                 {/* Show username instead of "Profile" */}
-                 <span className="font-medium">{user?.name ?? 'Profile'}</span>
+                  className="flex flex-col items-center text-blue-900 hover:text-blue-600 focus:outline-none"
+                >
+                  <span className="font-medium">{user?.firstName ?? 'Profile'}</span>
                   <FiChevronDown size={16} className="mt-1" />
                 </button>
                 {profileDropdownOpen && (
-                <div className="absolute right-0 mt-2 w-64 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 z-30 profile-dropdown-menu">
-                  {/* Your dropdown items here */}
-                  <div className="py-2 divide-y divide-gray-100">
-                    {profileOptions.filter(Boolean).map((option, idx) => (
-                   <Link key={option.name || idx} href={option.link}>
-                    <div className="flex items-center gap-3 px-5 py-3 text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition text-base cursor-pointer">
-                    <span className="text-blue-600">{option.icon}</span>
-                    <span>{option.name}</span>
+                  <div className="absolute right-0 mt-2 w-64 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 z-30 profile-dropdown-menu">
+                    <div className="py-2 divide-y divide-gray-100">
+                      {profileOptions.map((option, idx) => (
+                        <Link key={option.name || idx} href={option.link}>
+                          <div className="flex items-center gap-3 px-5 py-3 text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition text-base cursor-pointer">
+                            <span className="text-blue-600">{option.icon}</span>
+                            <span>{option.name}</span>
+                          </div>
+                        </Link>
+                      ))}
                     </div>
-                    </Link>
-                     ))}
                   </div>
-
-                </div>
                 )}
-              </div> ) : (
-            <motion.div whileHover={{ y: -2 }}>
-              <button 
-                onClick={() => setIsLoginModalOpen(true)}
-                className="flex flex-col items-center text-blue-900 hover:text-blue-600"
-              >
-                <FiUser size={20} />
-                <span className="text-xs mt-1">Profile</span>
-              </button>
-            </motion.div>
-              )}
-            
+              </div>
+            ) : (
+              <motion.div whileHover={{ y: -2 }}>
+                <button 
+                  onClick={() => setIsLoginModalOpen(true)}
+                  className="flex flex-col items-center text-blue-900 hover:text-blue-600"
+                >
+                  <FiUser size={20} />
+                  <span className="text-xs mt-1">Profile</span>
+                </button>
+              </motion.div>
+            )}
+
             <motion.div whileHover={{ y: -2 }}>
               <Link href="/components/pages/wishlist" className="flex flex-col items-center text-blue-900 hover:text-blue-600">
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -208,7 +175,7 @@ export default function Navbar() {
                 <span className="text-xs mt-1">Wishlist</span>
               </Link>
             </motion.div>
-            
+
             <motion.div whileHover={{ y: -2 }} className="relative">
               <Link href="/components/pages/Cart" className="flex flex-col items-center text-blue-900 hover:text-blue-600">
                 <FiShoppingCart size={20} />
@@ -235,6 +202,7 @@ export default function Navbar() {
         {/* Bottom Row - Desktop Navigation */}
         <div className="hidden md:flex items-center justify-between mt-2 pb-2">
           <nav className="flex space-x-6">
+            {/* Navigation Items */}
             {navItems.map((item) => (
               <div 
                 key={item.name}
@@ -242,45 +210,50 @@ export default function Navbar() {
                 onMouseEnter={() => setHoveredItem(item.name)}
                 onMouseLeave={() => setHoveredItem(null)}
               >
-                <Link href={item.path}>
-                  <motion.div 
-                    className={`flex items-center py-2 px-1 ${item.highlight ? 'text-red-600 font-medium' : 'text-gray-800 hover:text-blue-600'}`}
-                    whileHover={{ scale: 1.05 }}
-                  >
-                    <span>{item.name}</span>
-                    {item.subItems && <FiChevronDown className="ml-1" size={16} />}
-                  </motion.div>
-                </Link>
-                
-                {/* Submenu */}
-                {item.subItems && (
-                  <AnimatePresence>
-                    {hoveredItem === item.name && (
-                      <motion.div
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: 10 }}
-                        transition={{ duration: 0.2 }}
-                        className="absolute left-0 top-full mt-1 w-48 bg-white shadow-lg rounded-md py-2 z-50 border border-gray-100"
-                      >
-                        {item.subItems.map((subItem, subIndex) => (
-                          <Link key={subIndex} href={`${item.path}/${subItem.toLowerCase().replace(/ /g, '-')}`}>
-                            <motion.div 
-                              className="px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600"
-                              whileHover={{ x: 5 }}
+                {item.name === 'Categories' ? (
+                  <>
+                    <button
+                      className={`flex items-center py-2 px-1 ${item.highlight ? 'text-red-600 font-medium' : 'text-gray-800 hover:text-blue-600'}`}
+                      onClick={() => setCategoriesDropdownOpen(!categoriesDropdownOpen)}
+                      className="flex items-center gap-1"
+                    >
+                      <span>{item.name}</span>
+                      <FiChevronDown size={16} />
+                    </button>
+                    <AnimatePresence>
+                      {categoriesDropdownOpen && (
+                        <motion.div
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: 10 }}
+                          transition={{ duration: 0.2 }}
+                          className="absolute left-0 top-full mt-1 w-48 bg-white shadow-lg rounded-md py-2 z-50 border border-gray-100"
+                        >
+                          {item.subItems.map((subItem, subIndex) => (
+                            <button
+                              key={subIndex}
+                              onClick={() => handleSubCategoryClick(subItem)}
+                              className="px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 block w-full text-left"
                             >
                               {subItem}
-                            </motion.div>
-                          </Link>
-                        ))}
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
+                            </button>
+                          ))}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </>
+                ) : (
+                  <Link
+                    href={item.path}
+                    className={`py-2 px-1 ${item.highlight ? 'text-red-600 font-medium' : 'text-gray-800 hover:text-blue-600'}`}
+                  >
+                    {item.name}
+                  </Link>
                 )}
               </div>
             ))}
           </nav>
-          
+
           <div className="flex items-center">
             <motion.div 
               whileHover={{ scale: 1.05 }}
@@ -349,8 +322,8 @@ export default function Navbar() {
               <div className="flex space-x-4 pt-4 px-3 border-t border-gray-200">
                 <button 
                   onClick={() => {
-                    setIsOpen(false)
-                    setIsLoginModalOpen(true)
+                    setIsOpen(false);
+                    setIsLoginModalOpen(true);
                   }}
                   className="flex items-center text-blue-800 px-3 py-2 rounded-md bg-blue-50"
                 >
@@ -383,5 +356,5 @@ export default function Navbar() {
         onClose={() => setIsLoginModalOpen(false)} 
       />
     </header>
-  )
+  );
 }

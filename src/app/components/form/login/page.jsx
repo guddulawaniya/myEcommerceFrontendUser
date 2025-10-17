@@ -4,32 +4,41 @@ import { useContext, useState, useEffect } from "react";
 import OTPInput from "../../Otp/page"; // Your OTP input component
 import { UserContext } from "@/contexts/UserContext";
 
-// --- Registration Form ---
+
 function RegistrationForm({ contact, onRegister, onCancel }) {
-  const [name, setName] = useState('');
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
   const [policyAccepted, setPolicyAccepted] = useState(false);
   const [error, setError] = useState('');
 
   const handleSubmit = async (e) => {
-  e.preventDefault();
-  if (!name.trim() || !email.trim() || !policyAccepted) {
-    setError('Please fill all fields and accept the privacy policy.');
-    return;
-  }
-  setError('');
-  const result = await onRegister({ name, email, contact });
-  if (result && !result.success) {
-    setError(result.error);
-  }
-};
-
-
-  
+    e.preventDefault();
+    if (
+      !firstName.trim() ||
+      !lastName.trim() ||
+      !email.trim() ||
+      !policyAccepted
+    ) {
+      setError('Please fill all fields and accept the privacy policy.');
+      return;
+    }
+    setError('');
+    const result = await onRegister({
+      firstName: firstName.trim(),
+      lastName: lastName.trim(),
+      email: email.trim(),
+      contact,
+    });
+    if (result && !result.success) {
+      setError(result.error);
+    }
+  };
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <h3 className="text-xl font-semibold mb-2">Complete your registration</h3>
+
       <input
         type="tel"
         value={contact}
@@ -37,13 +46,23 @@ function RegistrationForm({ contact, onRegister, onCancel }) {
         className="w-full px-4 py-2 border rounded-md border-gray-300 bg-gray-100"
       />
 
-      <input
-        type="text"
-        placeholder="Full Name"
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-        className="w-full px-4 py-2 border rounded-md border-gray-300"
-      />
+      <div className="grid grid-cols-2 gap-4">
+        <input
+          type="text"
+          placeholder="First Name"
+          value={firstName}
+          onChange={(e) => setFirstName(e.target.value)}
+          className="w-full px-4 py-2 border rounded-md border-gray-300"
+        />
+        <input
+          type="text"
+          placeholder="Last Name"
+          value={lastName}
+          onChange={(e) => setLastName(e.target.value)}
+          className="w-full px-4 py-2 border rounded-md border-gray-300"
+        />
+      </div>
+
       <input
         type="email"
         placeholder="Email address"
@@ -51,6 +70,7 @@ function RegistrationForm({ contact, onRegister, onCancel }) {
         onChange={(e) => setEmail(e.target.value)}
         className="w-full px-4 py-2 border rounded-md border-gray-300"
       />
+
       <label className="flex items-center text-xs">
         <input
           type="checkbox"
@@ -58,10 +78,15 @@ function RegistrationForm({ contact, onRegister, onCancel }) {
           onChange={() => setPolicyAccepted((val) => !val)}
         />
         <span className="ml-2">
-          I accept the <a href="/privacy-policy" className="underline text-blue-700">Privacy Policy</a>
+          I accept the{' '}
+          <a href="/privacy-policy" className="underline text-blue-700">
+            Privacy Policy
+          </a>
         </span>
       </label>
+
       {error && <div className="text-red-600 text-xs mb-2">{error}</div>}
+
       <div className="flex gap-3">
         <button
           type="button"
@@ -73,7 +98,6 @@ function RegistrationForm({ contact, onRegister, onCancel }) {
         <button
           type="submit"
           className="px-6 py-2 rounded bg-blue-700 text-white"
-          //onClick={onRegister}
         >
           Register & Continue
         </button>
@@ -81,6 +105,7 @@ function RegistrationForm({ contact, onRegister, onCancel }) {
     </form>
   );
 }
+
 
 // --- Login/OTP Logic ---
 function Login({ onClose }) {
@@ -141,69 +166,55 @@ function Login({ onClose }) {
     setLoginError("");
   };
 
-  const handleVerify = async () => {
-    if (otp.length < 4) {
-      setLoginError("Please enter the full OTP");
-      return;
-    }
-    try {
-      const res = await fetch("http://localhost:5000/api/otp/verify-otp", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ contact, otp }),
-      });
-      const data = await res.json();
-      if (res.ok && data.success) {
-        setLoginError("");
-        alert("Login Successful!");
+ const handleVerify = async () => {
+  if (otp.length < 4) {
+    setLoginError("Please enter the full OTP");
+    return;
+  }
+  try {
+    const res = await fetch("http://localhost:5000/api/otp/verify-otp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ contact, otp }),
+    });
+    const data = await res.json();
 
-        localStorage.setItem("token", data.token);
+    if (res.ok && data.success) {
+      setLoginError("");
+      localStorage.setItem("token", data.token);
 
-        // Decode token payload for user info (use your JWT structure)
-        const base64Payload = data.token.split('.')[1];
-        const payload = JSON.parse(atob(base64Payload));
-
-        //console.log("isloggedin ",isFirstLogin);
-        //console.log("name ",payload.name);
-
-        // Show registration form if first login
-        if (data.isFirstLogin || !payload.name) {
-          setShowRegistration(true);
-        } else {
-          setUser({
-            id: payload.id,
-            name: payload.name || "",
-            contact: contact,
-            email: payload.email || "",
-          });
-          localStorage.setItem("user", JSON.stringify({
-            id: payload.id,
-            name: payload.name || "",
-            contact: contact,
-            email: payload.email || "",
-          }));
-          onClose();
-        }
+      // Use user directly from backend
+      if (data.isFirstLogin || !data.user.firstName || !data.user.lastName) {
+        setShowRegistration(true);
       } else {
-        setLoginError(data.error || "Incorrect OTP. Try again.");
+        setUser(data.user);
+        localStorage.setItem("user", JSON.stringify(data.user));
+        setOtp("");
+        setOtpSent(false);
+        setShowRegistration(false);
+        onClose();
       }
-    } catch {
-      setLoginError("Network error. Please try again.");
+    } else {
+      setLoginError(data.error || "Incorrect OTP. Try again.");
     }
-  };
+  } catch {
+    setLoginError("Network error. Please try again.");
+  }
+};
 
-  const handleRegister = async ({ name, email, contact }) => {
+  const handleRegister = async ({ firstName, lastName, email, contact }) => {
   try {
     const res = await fetch("http://localhost:5000/api/user/register", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, email, contact }),
+      body: JSON.stringify({ firstName, lastName, email, contact }),
     });
     const data = await res.json();
     if (res.ok && data.user) {
       setUser({
         id: data.user.id,
-        name: data.user.name,
+        firstName: data.user.firstName,
+        lastName: data.user.lastName,
         contact: data.user.contact,
         email: data.user.email,
       });

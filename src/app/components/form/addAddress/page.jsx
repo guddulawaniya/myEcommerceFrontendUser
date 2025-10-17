@@ -11,7 +11,7 @@ const statesOfIndia = [
   'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal', 'Other'
 ];
 
-export default function AddressForm({ address, onChange, onSave, onCancel, onGeoFill }) {
+export default function AddressForm({ address = {}, onChange, onSave, onCancel, onGeoFill }) {
   return (
     <div className="max-w-2xl mx-auto bg-blue-50 rounded-xl shadow-md p-8 border border-blue-100">
       <h3 className="text-xl font-semibold mb-5">ADD A NEW ADDRESS</h3>

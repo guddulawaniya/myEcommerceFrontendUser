@@ -144,7 +144,7 @@ function Sidebar() {
         {/* LOGOUT */}
         <div 
           className="mt-6 px-4 py-3 flex items-center space-x-3 hover:bg-gray-50 cursor-pointer"
-          onClick={() => router.push('/components/page/logout')}
+          onClick={() => router.push('/components/pages/logout')}
         >
           <div className="w-5 h-5 text-gray-600">⚡</div>
           <span className="text-sm font-medium text-gray-700">Logout</span>

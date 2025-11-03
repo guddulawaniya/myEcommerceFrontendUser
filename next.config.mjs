@@ -10,7 +10,21 @@ const nextConfig = {
     ]
   },
   images: {
-    domains: ['localhost'], // allow next/image to load images from localhost
+    remotePatterns: [
+      // Allow local images during development
+      {
+        protocol: 'http',
+        hostname: 'localhost',
+        port: '3000',
+        pathname: '/**',
+      },
+      // Allow AWS S3 bucket images
+      {
+        protocol: 'https',
+        hostname: 'aws-mrigks.s3.ap-south-1.amazonaws.com',
+        pathname: '/**',
+      },
+    ],
   },
 }
 

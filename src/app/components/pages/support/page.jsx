@@ -180,7 +180,7 @@ export default function SupportPage() {
   };
 
   return (
-    <div className=" pt-30 min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+    <div className=" pt-5 min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-2xl mx-auto">
         <div className="bg-white shadow-xl rounded-lg p-8">
           <div className="text-center mb-8">

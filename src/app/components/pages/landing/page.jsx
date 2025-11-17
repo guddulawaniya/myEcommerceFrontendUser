@@ -44,7 +44,7 @@ export default function LandingPage() {
  // }
 
   return (
-    <div className="bg-gray-50 pt-26">
+    <div className="bg-gray-50 pt-5">
       {/* Hero Carousel */}
       <div className="relative h-44 md:h-66 w-full overflow-hidden">
         {heroImages.map((image, index) => (

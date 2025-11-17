@@ -3,7 +3,7 @@ import React from 'react';
 
 const Shipping = () => {
   return (
-    <div className="pt-30 max-w-5xl mx-auto p-6 bg-white text-gray-900 min-h-screen">
+    <div className="pt-5 max-w-5xl mx-auto p-6 bg-white text-gray-900 min-h-screen">
       <h1 className="text-4xl font-bold mb-8">Shipping Policy</h1>
 
       <section className="mb-8">

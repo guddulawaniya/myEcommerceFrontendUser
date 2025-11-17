@@ -14,6 +14,8 @@ export default function CartPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [userInfo, setUserInfo] = useState(null);
+   const [addresses, setAddresses] = useState([]);
+  const [selectedAddress, setSelectedAddress] = useState(null);
 
   const [loginOpen, setLoginOpen] = useState(false);
 
@@ -29,6 +31,7 @@ export default function CartPage() {
   useEffect(() => {
     fetchCartData();
     getUserInfo();
+    fetchAddresses();
   }, []);
 
   const getUserInfo = async () => {
@@ -92,6 +95,7 @@ export default function CartPage() {
       }
 
       const data = await response.json();
+      console.log(data);
       setCartItems(data.items || []);
     } catch (error) {
       setError(error.message);
@@ -170,6 +174,15 @@ export default function CartPage() {
     }
   };
 
+  const fetchAddresses = async () => {
+    const token = localStorage.getItem("token");
+    const res = await fetch(`${API_BASE_URL}/address`, {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    const data = await res.json();
+    setAddresses(data || []);
+  };
+
   const clearCart = async () => {
     try {
       const token = localStorage.getItem('token');
@@ -213,7 +226,7 @@ export default function CartPage() {
       return sum + (item.product.price * item.quantity);
     }, 0);
     
-    const shipping = subtotal > 500 ? 0 : 50;
+    const shipping = subtotal > 2500 ? 0 : 50;
     const tax = Math.round(subtotal * 0.1); // 10% tax
     const total = subtotal + shipping + tax;
 
@@ -254,27 +267,30 @@ export default function CartPage() {
          onClose={() => setLoginOpen(false)}
       />
 
-      {/* Header */}
-      <header className="bg-white shadow-sm border-b">
-        <div className="max-w-6xl mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
-            <h1 className="text-2xl font-bold text-gray-900">Your Cart</h1>
-            <div className="flex items-center space-x-4">
-              {userInfo && (
-                <span className="text-gray-600">Welcome, {userInfo.name}</span>
-              )}
-              {cartItems.length > 0 && (
-                <button
-                  onClick={clearCart}
-                  className="text-red-600 hover:text-red-800 text-sm font-medium"
-                >
-                  Clear Cart
-                </button>
-              )}
-            </div>
+      {/* Address Section */}
+          <div className="bg-white p-4 rounded-md shadow-sm border">
+            <h2 className="font-semibold text-gray-700 mb-3">Select Delivery Address</h2>
+
+            {addresses.map((addr) => (
+              <label key={addr._id} className="flex items-start gap-2 p-3 border rounded-md mb-2 cursor-pointer">
+                <input
+                  type="radio"
+                  name="address"
+                  onChange={() => setSelectedAddress(addr)}
+                />
+                <div>
+                  <p className="font-medium">{addr.fullName} - {addr.phone}</p>
+                  <p className="text-sm text-gray-600">
+                    {addr.address}, {addr.city}, {addr.state} - {addr.pincode}
+                  </p>
+                </div>
+              </label>
+            ))}
+
+            <button className="mt-2 text-blue-600 flex items-center text-sm font-medium">
+              <PlusIcon className="w-4 h-4 mr-1" /> Add New Address
+            </button>
           </div>
-        </div>
-      </header>
 
       {/* Main Content */}
       <div className="max-w-6xl mx-auto px-4 py-6">
@@ -302,12 +318,13 @@ export default function CartPage() {
                     {/* Product Image */}
                     <div className="flex-shrink-0">
                       <Image
-                        src={item.product.images?.[0] || '/placeholder.png'}
+                        src={item.product.images?.[0]?.url || '/placeholder.png'}
                         alt={item.product.name}
                         width={120}
                         height={120}
                         className="object-cover rounded-lg"
                       />
+
                     </div>
                     
                     {/* Product Details */}

@@ -3,7 +3,7 @@ import React from 'react';
 
 const ReturnPolicy = () => {
   return (
-    <div className="pt-30 max-w-6xl mx-auto p-6 bg-white text-gray-900 min-h-screen">
+    <div className="pt-5 max-w-6xl mx-auto p-6 bg-white text-gray-900 min-h-screen">
       <h1 className="text-3xl font-bold text-gray-900 mb-4">Return and Exchange Policy</h1>
 
       <section className="text-justify leading-relaxed text-gray-700 mb-8">

@@ -2,21 +2,23 @@
 import React, { useState, useEffect } from 'react';
 import AddressForm from '../../../components/form/addAddress/page';
 
+const API_URL = 'http://localhost:5000/api';
 
 
 const defaultAddressData = {
-  id: null,
-  label: '',
-  name: '',
-  phone: '',
-  zip: '',
-  locality: '',
-  street: '',
+  _id: null,
+  firstName: '',
+  lastName: '',
+  contact: '',
+  pinCode: '',
+  address: '',
   city: '',
+  district: '',
   state: '',
   landmark: '',
-  alternatePhone: '',
+  alternateContact: '',
   country: 'India',
+  addressType: 'Home',
   isDefault: false,
 };
 
@@ -26,75 +28,68 @@ export default function AddressManager() {
   const [editingAddress, setEditingAddress] = useState(null);
 
   useEffect(() => {
-    const saved = JSON.parse(localStorage.getItem('userAddresses') || '[]');
-    setAddresses(saved);
-    const defaultAddr = saved.find((a) => a.isDefault);
-    if (defaultAddr) setSelectedAddressId(defaultAddr.id);
+    fetchAddresses();
   }, []);
 
-  useEffect(() => {
-    localStorage.setItem('userAddresses', JSON.stringify(addresses));
-  }, [addresses]);
+  const fetchAddresses = async () => {
+    const token = localStorage.getItem("token");
+    if (!token) return;
 
-  const resetForm = () => setEditingAddress({ ...defaultAddressData, id: Date.now() });
-
-  const saveAddress = (e) => {
-    e.preventDefault();
-    const { id, isDefault } = editingAddress;
-    setAddresses((prev) => {
-      let updated;
-      if (prev.find((addr) => addr.id === id)) {
-        updated = prev.map((addr) => (addr.id === id ? editingAddress : addr));
-      } else {
-        updated = [...prev, editingAddress];
-      }
-      if (isDefault) {
-        updated = updated.map((addr) =>
-          addr.id === id ? { ...addr, isDefault: true } : { ...addr, isDefault: false }
-        );
-        setSelectedAddressId(id);
-      }
-      return updated;
+    const res = await fetch(`${API_URL}/address`, {
+      headers: { Authorization: `Bearer ${token}` }
     });
-    setEditingAddress(null);
+    const data = await res.json();
+    setAddresses(data);
+
+    const defaultAddr = data.find(a => a.isDefault);
+    if (defaultAddr) setSelectedAddressId(defaultAddr._id);
   };
 
-  const deleteAddress = (id) => {
-    setAddresses((prev) => prev.filter((addr) => addr.id !== id));
-    if (selectedAddressId === id) setSelectedAddressId(null);
-  };
+  const saveAddressToDB = async (address) => {
+    const token = localStorage.getItem("token");
+    const method = address._id ? "PUT" : "POST";
+    const url = address._id
+      ? `${API_URL}/address/${address._id}`
+      : `${API_URL}/address`;
 
-  const markDefault = (id) => {
-    setAddresses((prev) =>
-      prev.map((addr) =>
-        addr.id === id ? { ...addr, isDefault: true } : { ...addr, isDefault: false }
-      )
-    );
-    setSelectedAddressId(id);
-  };
-
-  const selectAddress = (id) => setSelectedAddressId(id);
-
-  const geoFill = () => {
-    if (!navigator.geolocation) {
-      alert('Geolocation not supported.');
-      return;
-    }
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setEditingAddress((prev) => ({
-          ...prev,
-          street: `Lat: ${pos.coords.latitude}`,
-          city: `Lon: ${pos.coords.longitude}`,
-        }));
+    const res = await fetch(url, {
+      method,
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
       },
-      () => alert('Unable to retrieve location.')
-    );
+      body: JSON.stringify(address),
+    });
+
+    return res.json();
+  };
+
+  const deleteAddressFromDB = async (id) => {
+    const token = localStorage.getItem("token");
+    if (!confirm("Delete this address?")) return;
+
+    await fetch(`${API_URL}/address/${id}`, {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+
+    fetchAddresses();
+  };
+
+  const saveAddress = async (e) => {
+    e.preventDefault();
+    console.log("➡ SAVE BUTTON CLICKED"); 
+    await saveAddressToDB(editingAddress);
+      console.log("➡ Address sent to backend:", editingAddress);
+    setEditingAddress(null);
+    fetchAddresses();
   };
 
   const onInputChange = (field, value) => {
-    setEditingAddress((prev) => ({ ...prev, [field]: value }));
+    setEditingAddress(prev => ({ ...prev, [field]: value }));
   };
+
+  const resetForm = () => setEditingAddress({ ...defaultAddressData });
 
   return (
     <div className="max-w-4xl mx-auto p-6 space-y-6 mt-20">
@@ -102,57 +97,31 @@ export default function AddressManager() {
 
       <div className="space-y-4">
         {addresses.length === 0 && <p>No saved addresses yet.</p>}
+        
         {addresses.map((addr) => (
           <div
-            key={addr.id}
+            key={addr._id}
             className={`p-4 border rounded-md flex justify-between items-center cursor-pointer ${
-              selectedAddressId === addr.id ? 'border-blue-600 bg-blue-50' : 'border-gray-300'
+              selectedAddressId === addr._id ? 'border-blue-600 bg-blue-50' : 'border-gray-300'
             }`}
-            onClick={() => selectAddress(addr.id)}
+            onClick={() => setSelectedAddressId(addr._id)}
           >
             <div>
-              <div className="flex items-center space-x-2">
-                <span className="font-semibold">{addr.label || 'No Label'}</span>
-                {addr.isDefault && (
-                  <span className="text-xs bg-blue-500 text-white px-2 py-0.5 rounded">
-                    Default
-                  </span>
-                )}
-              </div>
-              <p>
-                {addr.name} | {addr.phone}
+              <p className="font-semibold">
+                {addr.firstName} {addr.lastName} ({addr.addressType})
               </p>
-              <p>
-                {addr.street}, {addr.locality && `${addr.locality}, `}
-                {addr.city}, {addr.state} {addr.zip}, {addr.country}
-              </p>
+              <p>{addr.contact}</p>
+              <p>{addr.address}, {addr.city}, {addr.state} {addr.pinCode}, {addr.country}</p>
             </div>
             <div className="space-x-2">
-              {!addr.isDefault && (
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    markDefault(addr.id);
-                  }}
-                  className="text-green-600 hover:underline text-sm"
-                >
-                  Make Default
-                </button>
-              )}
               <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setEditingAddress(addr);
-                }}
+                onClick={(e) => { e.stopPropagation(); setEditingAddress(addr); }}
                 className="text-blue-600 hover:underline text-sm"
               >
                 Edit
               </button>
               <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  if (confirm('Delete this address?')) deleteAddress(addr.id);
-                }}
+                onClick={(e) => { e.stopPropagation(); deleteAddressFromDB(addr._id); }}
                 className="text-red-600 hover:underline text-sm"
               >
                 Delete
@@ -177,31 +146,8 @@ export default function AddressManager() {
           onChange={onInputChange}
           onSave={saveAddress}
           onCancel={() => setEditingAddress(null)}
-          onGeoFill={geoFill}
+          onGeoFill={() => alert("Location auto-fill coming soon")}
         />
-      )}
-
-      {/* Checkout Selected Address Summary */}
-      {selectedAddressId && (
-        <div className="border p-4 rounded-md mt-6 bg-white">
-          <h3 className="text-xl font-semibold mb-2">Selected Address for Checkout</h3>
-          {addresses
-            .filter((addr) => addr.id === selectedAddressId)
-            .map((addr) => (
-              <div key={addr.id}>
-                <p>
-                  {addr.label} (Default: {addr.isDefault ? 'Yes' : 'No'})
-                </p>
-                <p>
-                  {addr.name}, {addr.phone}
-                </p>
-                <p>
-                  {addr.street}, {addr.locality && `${addr.locality}, `}
-                  {addr.city}, {addr.state} {addr.zip}, {addr.country}
-                </p>
-              </div>
-            ))}
-        </div>
       )}
     </div>
   );

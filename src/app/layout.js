@@ -41,7 +41,7 @@ export default function RootLayout({ children }) {
         className={`${geistSans.variable} ${geistMono.variable}  antialiased`}> 
         <UserProvider>
           <Navbar/>
-      <main className="pt-10">
+      <main className="pt-30">
         {children}
         </main>
          <Footer />

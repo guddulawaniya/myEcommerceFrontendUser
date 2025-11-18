@@ -14,7 +14,7 @@ export default function ProductsGrid() {
 
   async function fetchProducts(page = 1, limit = 20, append = false) {
     try {
-      const token = localStorage.getItem('authToken')
+      const token = localStorage.getItem('token')
       const res = await fetch(`http://localhost:5000/api/products?page=${page}&limit=${limit}`, {
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -48,7 +48,9 @@ export default function ProductsGrid() {
       })
       if (!res.ok) throw new Error('Failed to fetch wishlist')
       const data = await res.json()
-      setWishlist(new Set(data.wishlist.map(p => p._id || p.id)))
+      const items = Array.isArray(data?.products) ? data.products : [];
+      setWishlist(new Set(items.map(p => p._id || p.id)));
+
     } catch (error) {
       console.error(error)
       setWishlist(new Set())
@@ -79,7 +81,8 @@ export default function ProductsGrid() {
       if (!res.ok) throw new Error('Failed to update wishlist')
       const data = await res.json()
       // Update wishlist state based on backend response
-      setWishlist(new Set(data.wishlist.map(p => p._id || p.id)))
+      const items = Array.isArray(data?.products) ? data.products : [];
+      setWishlist(new Set(items.map(p => p._id || p.id)));
     } catch (error) {
       console.error(error)
       alert('Error updating wishlist')

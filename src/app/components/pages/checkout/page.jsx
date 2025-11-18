@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import AddressForm from "@/components/form/addAddress/page"; // adjust path if needed
+import AddressForm from '../../../components/form/addAddress/page'; // adjust path if needed
 import { useRouter } from "next/navigation";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -63,8 +63,8 @@ export default function CheckoutPage() {
       (sum, item) => sum + item.product.price * item.quantity,
       0
     );
-    const discount = subtotal * 0.15;
-    const delivery = subtotal > 500 ? 0 : 50;
+    const discount = subtotal * 0;
+    const delivery = subtotal > 1000 ? 0 : 50;
     const total = subtotal - discount + delivery;
     return { subtotal, discount, delivery, total };
   };

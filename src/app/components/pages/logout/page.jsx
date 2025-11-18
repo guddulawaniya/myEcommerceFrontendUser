@@ -4,7 +4,7 @@ import { useContext, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { UserContext } from '@/contexts/UserContext'; // update this import path if needed
 import { FiLogOut } from 'react-icons/fi';
-import LoginModal from '../../form/login/page';
+//import LoginModal from '../../form/login/page';
 
 
 export default function LogoutPage() {
